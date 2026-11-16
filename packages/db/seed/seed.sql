@@ -24,25 +24,33 @@ ON CONFLICT (key) DO NOTHING;
 -- Tambah halaman baru = tambah baris di sini + di katalog FE (apps/web/src/config/app.config.ts).
 -- =============================================================
 INSERT INTO menu (code, name, route, parent_id, icon, sort_order) VALUES
-  ('sample', 'Sample',         NULL, NULL, 'box',    1),
-  ('admin',  'Administration', NULL, NULL, 'shield', 9)
+  ('sample', 'Sample',         NULL, NULL, 'box',      1),
+  ('master', 'Master Data',    NULL, NULL, 'database', 6),
+  ('admin',  'Administration', NULL, NULL, 'shield',   9)
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO menu (code, name, route, parent_id, sort_order)
 SELECT c.code, c.name, c.route, p.id, c.sort_order
 FROM (VALUES
-  ('sample_items', 'Sample Items', '/sample/items', 'sample', 1),
-  ('admin_users',  'Users',        '/admin/users',  'admin',  1)
+  ('sample_items',    'Sample Items', '/sample/items',    'sample', 1),
+  ('master_products', 'Products',     '/master/products', 'master', 1),
+  ('admin_users',     'Users',        '/admin/users',     'admin',  1)
 ) AS c(code, name, route, parent_code, sort_order)
 JOIN menu p ON p.code = c.parent_code
 ON CONFLICT (code) DO NOTHING;
 
 -- =============================================================
 -- 3. ROLE
+-- ADMIN setara SUPER_ADMIN di spesifikasi. SUPERVISOR/OPERATOR/INV_CONTROLLER/AUDITOR = role
+-- baseline spesifikasi (docs/spesifikasi-wms-baseline.md); haknya ditambah seiring modul ditulis ulang.
 -- =============================================================
 INSERT INTO role (code, name, description) VALUES
-  ('ADMIN', 'Administrator', 'Akses penuh seluruh menu, termasuk kelola user'),
-  ('STAFF', 'Staff',         'Pengguna biasa: Sample Items tanpa hak hapus; tanpa akses Administration')
+  ('ADMIN',          'Administrator',        'Akses penuh seluruh menu, termasuk kelola user'),
+  ('STAFF',          'Staff',                'Pengguna biasa: Sample Items tanpa hak hapus; tanpa akses Master Data & Administration'),
+  ('SUPERVISOR',     'Supervisor',           'Jalankan & pantau operasi; Master Data lihat saja'),
+  ('OPERATOR',       'Operator',             'Pengguna handheld: eksekusi operasi; tanpa akses Master Data'),
+  ('INV_CONTROLLER', 'Inventory Controller', 'Kelola master data & penyesuaian stok'),
+  ('AUDITOR',        'Auditor',              'Read-only untuk audit/compliance')
 ON CONFLICT (code) DO NOTHING;
 
 -- =============================================================
@@ -59,8 +67,14 @@ WITH override_matrix(menu_code, role_code, v, c, e, d) AS (
 ),
 module_matrix(module_code, role_code, v, c, e, d) AS (
   VALUES
-    ('sample', 'ADMIN', true, true, true, true),
-    ('admin',  'ADMIN', true, true, true, true)
+    ('sample', 'ADMIN',          true, true,  true,  true),
+    -- Master Data (= wms-template): kelola oleh Admin & Inventory Controller; Supervisor & Auditor lihat saja;
+    -- Operator & Staff tanpa baris → tanpa akses (deny-by-default).
+    ('master', 'ADMIN',          true, true,  true,  true),
+    ('master', 'INV_CONTROLLER', true, true,  true,  true),
+    ('master', 'SUPERVISOR',     true, false, false, false),
+    ('master', 'AUDITOR',        true, false, false, false),
+    ('admin',  'ADMIN',          true, true,  true,  true)
 ),
 ins_override AS (
   INSERT INTO role_menu_access (role_id, menu_id, can_view, can_create, can_edit, can_delete)
@@ -103,6 +117,22 @@ FROM (VALUES ('admin', 'ADMIN'), ('staff', 'STAFF')) AS x(username, role_code)
 JOIN app_user u ON u.username = x.username
 JOIN role r     ON r.code = x.role_code
 ON CONFLICT (user_id, role_id) DO NOTHING;
+
+-- =============================================================
+-- 6. MASTER UOM (satuan dasar)
+-- Daftar ini SAMA dengan opsi hardcode FE (apps/web/src/features/master-products/services/uom.ts)
+-- sampai endpoint GET /api/v1/master/uom tersedia — dijaga tes uom-sync.
+-- =============================================================
+INSERT INTO uom (code, name) VALUES
+  ('PCS',  'Pieces'),
+  ('BOX',  'Box'),
+  ('PACK', 'Pack'),
+  ('KG',   'Kilogram'),
+  ('G',    'Gram'),
+  ('L',    'Liter'),
+  ('ML',   'Mililiter'),
+  ('M',    'Meter')
+ON CONFLICT (code) DO NOTHING;
 
 COMMIT;
 

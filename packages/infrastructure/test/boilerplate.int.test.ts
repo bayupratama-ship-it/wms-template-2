@@ -50,6 +50,8 @@ describe('auth dengan seed nyata', () => {
     expect(Object.keys(r.me.menuAccess).sort()).toEqual([
       'admin',
       'admin_users',
+      'master',
+      'master_products',
       'sample',
       'sample_items',
     ]);

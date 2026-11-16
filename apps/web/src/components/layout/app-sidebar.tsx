@@ -1,5 +1,5 @@
 'use client';
-import { Box, ChevronRight, Circle, Shield, type LucideIcon } from 'lucide-react';
+import { Box, ChevronRight, Circle, Database, Shield, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 /** Ikon menu induk — tambah ikon lucide di sini saat menambah modul baru (lihat NavIcon). */
 const ICONS: Record<NavIcon, LucideIcon> = {
   box: Box,
+  database: Database,
   shield: Shield,
 };
 const iconOf = (n?: NavIcon) => (n ? ICONS[n] : Circle);

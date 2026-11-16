@@ -1,11 +1,13 @@
 // GENERATED oleh `pnpm --filter @wms/db introspect` dari DB hasil migrasi — JANGAN edit manual.
 // Sumber kebenaran objek DB = migrations/*.sql; regenerasi setelah migrasi baru (lihat README §DB).
-import { pgTable, foreignKey, unique, uuid, varchar, text, timestamp, boolean, integer, index, jsonb, inet, pgEnum } from "drizzle-orm/pg-core"
+import { pgTable, foreignKey, unique, uuid, varchar, text, timestamp, boolean, integer, index, jsonb, inet, pgSequence, pgEnum } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
+export const productTraceability = pgEnum("product_traceability", ['NONE', 'BATCH', 'SERIAL'])
 export const sampleItemStatus = pgEnum("sample_item_status", ['ACTIVE', 'INACTIVE'])
 export const userStatus = pgEnum("user_status", ['ACTIVE', 'INACTIVE', 'LOCKED'])
 
+export const productCodeSeq = pgSequence("product_code_seq", {  startWith: "1", increment: "1", minValue: "1", maxValue: "9223372036854775807", cache: "1", cycle: false })
 
 export const appSetting = pgTable("app_setting", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
@@ -132,6 +134,44 @@ export const sampleItem = pgTable("sample_item", {
 			name: "sample_item_created_by_fkey"
 		}).onDelete("restrict"),
 	unique("sample_item_code_key").on(table.code),
+]);
+
+export const uom = pgTable("uom", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	code: varchar({ length: 20 }).notNull(),
+	name: varchar({ length: 60 }).notNull(),
+	isActive: boolean("is_active").default(true).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	unique("uom_code_key").on(table.code),
+]);
+
+export const product = pgTable("product", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	code: varchar({ length: 30 }).default(sql`next_product_code()`).notNull(), // introspect menulis default(next_product_code()) → bungkus sql``
+	name: varchar({ length: 150 }).notNull(),
+	description: text(),
+	pictureUrl: varchar("picture_url", { length: 500 }),
+	uomId: uuid("uom_id").notNull(),
+	traceability: productTraceability().default('NONE').notNull(),
+	barcode: varchar({ length: 64 }),
+	createdBy: uuid("created_by"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("idx_product_uom").using("btree", table.uomId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.uomId],
+			foreignColumns: [uom.id],
+			name: "product_uom_id_fkey"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [appUser.id],
+			name: "product_created_by_fkey"
+		}).onDelete("restrict"),
+	unique("product_code_key").on(table.code),
+	unique("product_barcode_key").on(table.barcode),
 ]);
 
 export const auditLog = pgTable("audit_log", {

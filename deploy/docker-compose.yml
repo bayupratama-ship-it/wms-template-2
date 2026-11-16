@@ -54,6 +54,10 @@ services:
     environment:
       <<: *app-env
       PORT: ${WMS_PORT:-3000}
+      # Gambar produk (FileStorage lokal). DB hanya menyimpan URL-nya → backup volume ini bersama pgdata.
+      UPLOAD_DIR: /app/data/uploads
+    volumes:
+      - uploads:/app/data/uploads
     ports:
       # Default hanya loopback: publikasikan lewat reverse proxy ber-TLS (nginx/Caddy/Cloudflare Tunnel).
       # Untuk uji di LAN tanpa TLS, set WMS_BIND=0.0.0.0 di wms.env.
@@ -63,3 +67,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

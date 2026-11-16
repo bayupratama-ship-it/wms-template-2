@@ -15,6 +15,8 @@ const schema = z.object({
   /** Rentang versi schema_migration yang didukung app (dibaca /api/ready — migration §4). */
   SCHEMA_MIN_VERSION: z.string().default('0001'),
   SCHEMA_MAX_VERSION: z.string().default('0001'),
+  /** Folder file upload (gambar produk). Relatif → terhadap cwd proses. Docker: volume /app/data/uploads. */
+  UPLOAD_DIR: z.string().min(1).default('.data/uploads'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 

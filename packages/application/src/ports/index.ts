@@ -7,6 +7,9 @@
  */
 import type { MenuAccessFlags } from '@wms/domain';
 import type {
+  ProductCreate,
+  ProductDto,
+  ProductListQuery,
   RoleDto,
   SampleItemCreate,
   SampleItemDto,
@@ -130,6 +133,22 @@ export interface SampleItemRepository {
   delete(id: string): Promise<void>;
 }
 
+// ── Master Data: Products ────────────────────────────────────────────────────
+export type ProductInsert = Omit<ProductCreate, 'uom_code'> & {
+  uomId: string;
+  pictureUrl: string | null;
+};
+
+export interface ProductRepository {
+  list(q: ProductListQuery): Promise<{ rows: ProductDto[]; total: number }>;
+  findById(id: string): Promise<ProductDto | null>;
+  /** id UOM aktif berdasarkan kode (PCS, KG, ...) — null bila tidak ada / nonaktif. */
+  uomIdByCode(code: string): Promise<string | null>;
+  barcodeExists(barcode: string): Promise<boolean>;
+  /** Product ID (`code`) diisi otomatis oleh DB. */
+  insert(p: ProductInsert, createdBy: string): Promise<string>;
+}
+
 /** Semua repository berbagi SATU transaksi (UnitOfWork). */
 export type Repos = {
   users: UserRepository;
@@ -139,11 +158,27 @@ export type Repos = {
   audit: AuditRepository;
   userAdmin: UserAdminRepository;
   sampleItems: SampleItemRepository;
+  products: ProductRepository;
 };
 
 export interface UnitOfWork {
   /** Menjalankan fn dalam satu transaksi DB; rollback bila melempar. */
   run<T>(fn: (repos: Repos) => Promise<T>): Promise<T>;
+}
+
+/**
+ * Penyimpanan file (gambar produk, dst.). DB hanya menyimpan `url` hasil `save`.
+ * Adapter saat ini: disk lokal (UPLOAD_DIR) — bisa diganti S3/MinIO/R2 tanpa mengubah use-case.
+ * BUKAN bagian transaksi DB → use-case wajib menghapus file bila transaksi gagal (kompensasi).
+ */
+export interface FileStorage {
+  save(f: {
+    folder: string;
+    ext: string;
+    bytes: Uint8Array;
+    contentType: string;
+  }): Promise<{ key: string; url: string }>;
+  remove(key: string): Promise<void>;
 }
 
 export interface PasswordHasher {

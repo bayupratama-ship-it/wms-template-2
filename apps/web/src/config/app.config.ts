@@ -5,7 +5,7 @@
  * Menambah halaman: tambah leaf('/modul/halaman') di sini + baris menu & RBAC di seed.sql
  * + teks `nav.<key>` di messages/*.json + page.tsx yang memanggil requirePageAccess('<key>').
  */
-export type NavIcon = 'box' | 'shield';
+export type NavIcon = 'box' | 'database' | 'shield';
 
 export type NavItem = {
   key: string;
@@ -26,6 +26,12 @@ export const NAV: NavItem[] = [
     icon: 'box',
     titleKey: 'nav.sample',
     children: [leaf('/sample/items')],
+  },
+  {
+    key: 'master',
+    icon: 'database',
+    titleKey: 'nav.master',
+    children: [leaf('/master/products')],
   },
   {
     key: 'admin',

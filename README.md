@@ -109,7 +109,9 @@ Contoh: halaman **Master UOM** di `/master/uom` → `menu.code` = `master_uom`
 2. `packages/db/seed/seed.sql` — tambah menu (`master` induk + `master_uom`) dan hak di matriks RBAC.
 3. `pnpm db:reset`, lalu regenerasi `schema.ts`: `pnpm --filter @wms/db introspect` → salin
    `packages/db/.introspect/schema.ts` ke `packages/db/src/schema.ts` (pertahankan 2 baris komentar
-   di atas), hapus folder `.introspect`.
+   di atas), hapus folder `.introspect`. Catatan: default kolom berupa fungsi DB (mis.
+   `product.code` → `next_product_code()`) ditulis introspect tanpa pembungkus `sql` — ubah manual
+   menjadi ``.default(sql`next_product_code()`)``.
 
 **Backend**
 

@@ -1,6 +1,7 @@
 import type {
   AuditEntry,
   Clock,
+  FileStorage,
   PasswordHasher,
   RefreshTokenRecord,
   Repos,
@@ -8,7 +9,7 @@ import type {
   UnitOfWork,
   UserRecord,
 } from '../src';
-import type { SampleItemDto } from '@wms/contracts';
+import type { ProductDto, SampleItemDto } from '@wms/contracts';
 import type { MenuAccessFlags } from '@wms/domain';
 
 /**
@@ -63,6 +64,9 @@ export type World = {
   refresh: Array<RefreshTokenRecord & { hash: string }>;
   audit: AuditEntry[];
   items: SampleItemDto[];
+  products: ProductDto[];
+  /** key → isi file yang "tersimpan" di FakeStorage. */
+  files: Map<string, Uint8Array>;
 };
 
 const user = (id: string, username: string, passwordHash: string, mcp: boolean): UserRecord => ({
@@ -76,20 +80,23 @@ const user = (id: string, username: string, passwordHash: string, mcp: boolean):
   lockedUntil: null,
 });
 
-/** Dunia awal = cermin seed: admin (ADMIN) & staff (STAFF, tanpa hak hapus). */
+/** Dunia awal = cermin seed: admin (ADMIN), staff (STAFF, tanpa hak hapus & tanpa master), auditor (lihat master). */
 export function world(): World {
   return {
     users: [
       user('u1', 'admin', 'bcrypt:ChangeMe123!', true),
       user('u2', 'staff', 'argon:Secret12345', false),
+      user('u3', 'auditor', 'argon:Secret12345', false),
     ],
-    roles: { u1: ['ADMIN'], u2: ['STAFF'] },
+    roles: { u1: ['ADMIN'], u2: ['STAFF'], u3: ['AUDITOR'] },
     access: {
       u1: [
         { menuCode: 'sample_items', ...flags(true, true, true, true) },
         { menuCode: 'admin_users', ...flags(true, true, true, true) },
+        { menuCode: 'master_products', ...flags(true, true, true, true) },
       ],
       u2: [{ menuCode: 'sample_items', ...flags(true, true, true, false) }],
+      u3: [{ menuCode: 'master_products', ...flags(true, false, false, false) }],
     },
     settings: {
       login_max_failed_attempts: { value: '3', dataType: 'integer' },
@@ -99,6 +106,28 @@ export function world(): World {
     refresh: [],
     audit: [],
     items: [],
+    products: [],
+    files: new Map(),
+  };
+}
+
+const UOMS: Record<string, { id: string; name: string }> = {
+  PCS: { id: 'uom-pcs', name: 'Pieces' },
+  KG: { id: 'uom-kg', name: 'Kilogram' },
+};
+
+/** FileStorage palsu (in-memory). `failNext` = simulasi kegagalan tulis. */
+export function storage(w: World): FileStorage & { failNext?: boolean } {
+  return {
+    async save(f) {
+      if (this.failNext) throw new Error('disk penuh');
+      const key = `${f.folder}/f${w.files.size + 1}.${f.ext}`;
+      w.files.set(key, f.bytes);
+      return { key, url: `/api/v1/files/${key}` };
+    },
+    async remove(key) {
+      w.files.delete(key);
+    },
   };
 }
 
@@ -194,6 +223,39 @@ export function uow(w: World): UnitOfWork {
       lock: async (id) => w.items.some((i) => i.id === id),
       delete: async (id) => {
         w.items = w.items.filter((i) => i.id !== id);
+      },
+    },
+    products: {
+      list: async (q) => {
+        const rows = w.products.filter(
+          (p) =>
+            (!q.uom_code || p.uom.code === q.uom_code) &&
+            (!q.traceability || p.traceability === q.traceability),
+        );
+        return { rows, total: rows.length };
+      },
+      findById: async (id) => w.products.find((p) => p.id === id) ?? null,
+      uomIdByCode: async (code) => UOMS[code]?.id ?? null,
+      barcodeExists: async (b) => w.products.some((p) => p.barcode === b),
+      insert: async (p, by) => {
+        const n = w.products.length + 1;
+        const id = `p${n}`;
+        const [code, u] = Object.entries(UOMS).find(([, x]) => x.id === p.uomId)!;
+        const now = new Date().toISOString();
+        w.products.push({
+          id,
+          code: `PRD-${String(n).padStart(6, '0')}`,
+          name: p.name,
+          description: p.description ?? null,
+          picture_url: p.pictureUrl,
+          uom: { id: u.id, code, name: u.name },
+          traceability: p.traceability,
+          barcode: p.barcode ?? null,
+          created_by: { id: by, username: by },
+          created_at: now,
+          updated_at: now,
+        });
+        return id;
       },
     },
   };

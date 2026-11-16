@@ -12,3 +12,4 @@ packages/db/.introspect/
 src/brand/
 public/branding/
 deploy/*.env
+.data/

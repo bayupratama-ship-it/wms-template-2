@@ -36,7 +36,11 @@ describe('login', () => {
     const { me, tokens: t } = await login(d, { username: 'admin', password: 'ChangeMe123!' }, {});
     expect(t.refreshToken).toBeTruthy();
     expect(d.w.users[0]!.passwordHash).toBe('argon:ChangeMe123!');
-    expect(Object.keys(me.menuAccess).sort()).toEqual(['admin_users', 'sample_items']);
+    expect(Object.keys(me.menuAccess).sort()).toEqual([
+      'admin_users',
+      'master_products',
+      'sample_items',
+    ]);
     expect(me.user.must_change_password).toBe(true);
     expect(me.flags).toEqual({ enable_sample_items: true });
     expect(d.w.audit.at(-1)?.action).toBe('LOGIN');

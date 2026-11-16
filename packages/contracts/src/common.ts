@@ -37,5 +37,10 @@ export const ERROR_REASONS = [
   // users
   'LAST_ADMIN',
   'SELF_ACTION',
+  // products
+  'BARCODE_TAKEN',
+  'UOM_NOT_FOUND',
+  'IMAGE_TOO_LARGE',
+  'IMAGE_TYPE_INVALID',
 ] as const;
 export type ErrorReason = (typeof ERROR_REASONS)[number];

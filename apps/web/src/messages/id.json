@@ -45,6 +45,8 @@
   "nav": {
     "sample": "Contoh",
     "sample_items": "Sample Items",
+    "master": "Master Data",
+    "master_products": "Produk",
     "admin": "Administrasi",
     "admin_users": "Users"
   },
@@ -75,7 +77,11 @@
     "CONFLICT": "Data bentrok, muat ulang.",
     "BUSINESS_RULE": "Melanggar aturan bisnis.",
     "INTERNAL": "Kesalahan server.",
-    "UNAVAILABLE": "Layanan sedang tidak tersedia."
+    "UNAVAILABLE": "Layanan sedang tidak tersedia.",
+    "BARCODE_TAKEN": "Barcode sudah dipakai produk lain.",
+    "UOM_NOT_FOUND": "Satuan (UOM) tidak dikenal.",
+    "IMAGE_TOO_LARGE": "Ukuran gambar maksimal 2 MB.",
+    "IMAGE_TYPE_INVALID": "Gambar harus berformat JPEG, PNG, atau WebP."
   },
   "status": {
     "ACTIVE": "Aktif",
@@ -129,5 +135,55 @@
     "editTitle": "Ubah {code}",
     "confirmDelete": "Hapus {code}?",
     "confirmDeleteDesc": "Item dihapus permanen dan tidak bisa dikembalikan."
+  },
+  "products": {
+    "description": "Katalog produk gudang. Product ID dibuat otomatis saat produk disimpan.",
+    "productId": "Product ID",
+    "autoId": "Otomatis (PRD-xxxxxx)",
+    "name": "Nama produk",
+    "namePlaceholder": "mis. Air Mineral 600 ml",
+    "descriptionLabel": "Deskripsi",
+    "descriptionPlaceholder": "Opsional — spesifikasi, catatan penyimpanan, dll.",
+    "picture": "Gambar produk",
+    "pictureHint": "JPEG, PNG, atau WebP · maks. 2 MB",
+    "pictureChoose": "Pilih gambar",
+    "pictureChange": "Ganti",
+    "pictureRemove": "Hapus gambar",
+    "pictureTooLarge": "Ukuran gambar {size} — maksimal 2 MB.",
+    "pictureBadType": "Format harus JPEG, PNG, atau WebP.",
+    "uom": "Satuan (UOM)",
+    "uomPlaceholder": "Pilih satuan…",
+    "traceability": "Traceability",
+    "trace": {
+      "NONE": "Tanpa traceability",
+      "BATCH": "Batch / Lot",
+      "SERIAL": "Serial number"
+    },
+    "traceHint": {
+      "NONE": "Stok dihitung per jumlah saja.",
+      "BATCH": "Stok dilacak per nomor batch/lot (mis. tanggal produksi/kedaluwarsa).",
+      "SERIAL": "Setiap unit dilacak dengan nomor seri unik."
+    },
+    "barcode": "Barcode",
+    "barcodePlaceholder": "Opsional — scan atau ketik (EAN/UPC/Code128)",
+    "optional": "opsional",
+    "submit": "Simpan produk",
+    "created": "Produk {code} tersimpan.",
+    "new": "Tambah produk",
+    "newTitle": "Produk baru",
+    "searchPlaceholder": "Cari Product ID, nama, barcode…",
+    "allUom": "Semua satuan",
+    "allTrace": "Semua traceability",
+    "sort": "Urutkan",
+    "sortBy": {
+      "-created_at": "Terbaru",
+      "code": "Product ID",
+      "name": "Nama (A–Z)"
+    },
+    "resetFilters": "Hapus filter",
+    "empty": "Belum ada produk.",
+    "emptyFiltered": "Tidak ada produk yang cocok dengan filter.",
+    "uomShort": "UOM",
+    "createdAt": "Dibuat"
   }
 }

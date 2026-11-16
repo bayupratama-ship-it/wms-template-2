@@ -27,14 +27,15 @@ describe('migrasi 0001 di PostgreSQL 14', () => {
     expect(isSchemaInRange(v, '0002', '0005')).toBe(false);
   });
 
-  it('seed idempoten: 2 user, 2 role, 4 menu', async () => {
+  it('seed idempoten: 2 user, 6 role, 6 menu, 8 uom', async () => {
     await runSeed(pool);
     await runSeed(pool);
     const n = async (t: string) =>
       (await pool.query<{ n: number }>(`SELECT count(*)::int n FROM ${t}`)).rows[0]!.n;
     expect(await n('app_user')).toBe(2);
-    expect(await n('role')).toBe(2);
-    expect(await n('menu')).toBe(4);
+    expect(await n('role')).toBe(6);
+    expect(await n('menu')).toBe(6);
+    expect(await n('uom')).toBe(8);
   });
 
   it('audit_log append-only (trigger)', async () => {

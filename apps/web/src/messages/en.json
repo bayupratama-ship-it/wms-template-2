@@ -45,6 +45,8 @@
   "nav": {
     "sample": "Sample",
     "sample_items": "Sample Items",
+    "master": "Master Data",
+    "master_products": "Products",
     "admin": "Administration",
     "admin_users": "Users"
   },
@@ -75,7 +77,11 @@
     "CONFLICT": "Conflicting data, reload.",
     "BUSINESS_RULE": "Business rule violated.",
     "INTERNAL": "Server error.",
-    "UNAVAILABLE": "Service temporarily unavailable."
+    "UNAVAILABLE": "Service temporarily unavailable.",
+    "BARCODE_TAKEN": "Barcode is already used by another product.",
+    "UOM_NOT_FOUND": "Unknown unit of measure (UOM).",
+    "IMAGE_TOO_LARGE": "Image must be 2 MB or smaller.",
+    "IMAGE_TYPE_INVALID": "Image must be JPEG, PNG, or WebP."
   },
   "status": {
     "ACTIVE": "Active",
@@ -129,5 +135,55 @@
     "editTitle": "Edit {code}",
     "confirmDelete": "Delete {code}?",
     "confirmDeleteDesc": "The item is permanently deleted and cannot be restored."
+  },
+  "products": {
+    "description": "Warehouse product catalog. The Product ID is generated automatically on save.",
+    "productId": "Product ID",
+    "autoId": "Automatic (PRD-xxxxxx)",
+    "name": "Product name",
+    "namePlaceholder": "e.g. Mineral Water 600 ml",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Optional — specs, storage notes, etc.",
+    "picture": "Product image",
+    "pictureHint": "JPEG, PNG, or WebP · max 2 MB",
+    "pictureChoose": "Choose image",
+    "pictureChange": "Change",
+    "pictureRemove": "Remove image",
+    "pictureTooLarge": "Image is {size} — max 2 MB.",
+    "pictureBadType": "Format must be JPEG, PNG, or WebP.",
+    "uom": "Unit (UOM)",
+    "uomPlaceholder": "Select a unit…",
+    "traceability": "Traceability",
+    "trace": {
+      "NONE": "No traceability",
+      "BATCH": "Batch / Lot",
+      "SERIAL": "Serial number"
+    },
+    "traceHint": {
+      "NONE": "Stock is counted by quantity only.",
+      "BATCH": "Stock is tracked per batch/lot number (e.g. production/expiry date).",
+      "SERIAL": "Every unit is tracked by a unique serial number."
+    },
+    "barcode": "Barcode",
+    "barcodePlaceholder": "Optional — scan or type (EAN/UPC/Code128)",
+    "optional": "optional",
+    "submit": "Save product",
+    "created": "Product {code} saved.",
+    "new": "Add product",
+    "newTitle": "New product",
+    "searchPlaceholder": "Search Product ID, name, barcode…",
+    "allUom": "All units",
+    "allTrace": "All traceability",
+    "sort": "Sort",
+    "sortBy": {
+      "-created_at": "Newest",
+      "code": "Product ID",
+      "name": "Name (A–Z)"
+    },
+    "resetFilters": "Clear filters",
+    "empty": "No products yet.",
+    "emptyFiltered": "No products match the filters.",
+    "uomShort": "UOM",
+    "createdAt": "Created"
   }
 }

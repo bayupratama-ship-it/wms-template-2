@@ -3,6 +3,7 @@ import type { Repos, UnitOfWork } from '@wms/application';
 import { DomainError } from '@wms/domain';
 import { DrizzleAccessRepository, DrizzleSettingsRepository } from './repos/access';
 import { DrizzleAuditRepository } from './repos/audit';
+import { DrizzleProductRepository } from './repos/products';
 import { DrizzleRefreshTokenRepository } from './repos/refresh-tokens';
 import { DrizzleSampleItemRepository } from './repos/sample-items';
 import type { Tx } from './repos/tx';
@@ -19,6 +20,7 @@ function repos(tx: Tx): Repos {
     audit: new DrizzleAuditRepository(tx),
     userAdmin: new DrizzleUserAdminRepository(tx),
     sampleItems: new DrizzleSampleItemRepository(tx),
+    products: new DrizzleProductRepository(tx),
   };
 }
 
@@ -36,6 +38,8 @@ function mapPgError(e: unknown): unknown {
       (e as { constraint?: string }).constraint ??
       (e as { cause?: { constraint?: string } }).cause?.constraint;
     // Jaring terakhir saat dua request paralel lolos cek "kode sudah dipakai"
+    if (constraint === 'product_barcode_key')
+      return new DomainError('CONFLICT', 'BARCODE_TAKEN', 'Barcode sudah dipakai', { constraint });
     return new DomainError('CONFLICT', 'CODE_TAKEN', 'Data duplikat', { constraint });
   }
   // FK RESTRICT = jaring terakhir hapus data yang masih dirujuk
