@@ -60,7 +60,9 @@ Perintah: `pnpm dev` · `pnpm test` · `pnpm test:integration` (Docker) · `pnpm
 4. **Use-case tidak tahu HTTP/Next/Drizzle**; route handler tidak berisi aturan bisnis.
 5. **Error** = `DomainError(code, reason)` → adapter HTTP memetakan ke status + envelope; reason baru
    = tambah di `ERROR_REASONS` + `errors.<reason>` di messages.
-6. **Migrasi forward-only**: pra-rilis boleh menimpa `0001`; setelah rilis pertama, beku (checksum) → `0002…`.
+6. **Migrasi forward-only**: SUDAH DIRILIS (terpasang di mini server pemilik) → semua migrasi yang ada
+   beku (checksum di `meta/checksums.json`); perubahan schema = file migrasi BARU (`0003…`) + entri journal
+   + naikkan `SCHEMA_MAX_VERSION`. Jangan pernah mengedit migrasi lama (drizzle melewatinya diam-diam).
    Setelah mengubah SQL: `pnpm db:reset` + regenerasi `schema.ts` (lihat README).
 7. **Waktu disimpan UTC**; rahasia & TTL di env (bukan DB); branding di `apps/web/brands/` (bukan DB).
 8. Invarian stok WMS (quant + ledger, confirm atomik, protokol lock, base UOM, dll.) ada di

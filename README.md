@@ -104,8 +104,9 @@ Contoh: halaman **Master UOM** di `/master/uom` → `menu.code` = `master_uom`
 
 **Database**
 
-1. `packages/db/migrations/0001_baseline.sql` — tambah tabel (pra-rilis: edit 0001; setelah rilis
-   pertama: buat `0002_*.sql` baru + entri di `meta/_journal.json`).
+1. Buat migrasi BARU `packages/db/migrations/000N_<nama>.sql` + entri di `meta/_journal.json`
+   (`when` lebih besar dari entri sebelumnya) dan naikkan `SCHEMA_MAX_VERSION` (config, compose,
+   `.env.example`). Project sudah dirilis → migrasi lama beku; contoh: `0002_products.sql`.
 2. `packages/db/seed/seed.sql` — tambah menu (`master` induk + `master_uom`) dan hak di matriks RBAC.
 3. `pnpm db:reset`, lalu regenerasi `schema.ts`: `pnpm --filter @wms/db introspect` → salin
    `packages/db/.introspect/schema.ts` ke `packages/db/src/schema.ts` (pertahankan 2 baris komentar
@@ -157,7 +158,9 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/wms.env up -d --bu
 - `migrations/*.sql` = sumber kebenaran (forward-only). Setiap file diakhiri
   `INSERT INTO schema_migration(...)`; `/api/ready` memeriksa versi ada di rentang
   `SCHEMA_MIN_VERSION..SCHEMA_MAX_VERSION`.
-- **Pra-rilis** (belum ada instalasi klien): cukup ubah `0001_baseline.sql` lalu `pnpm db:reset`.
+- **Status: sudah dirilis** — `0001` beku (checksum tercatat). Dulu, saat pra-rilis, cukup mengubah
+  `0001_baseline.sql` lalu `pnpm db:reset`; sekarang setiap perubahan = migrasi baru.
+- `upgrade.int.test.ts` menguji DB versi lama → terbaru (meniru container `migrate` saat deploy ulang).
 - **Sejak rilis pertama**: catat checksum `0001` di `meta/checksums.json` (tes memastikan tak berubah)
   dan semua perubahan berikutnya = migrasi baru. Detail: `docs/migration-wms-baseline.md`.
 - `audit_log` append-only (trigger menolak UPDATE/DELETE). User tidak pernah di-DELETE — nonaktifkan.

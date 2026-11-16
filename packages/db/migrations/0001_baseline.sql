@@ -3,8 +3,7 @@
 -- Target: PostgreSQL 14+
 -- Isi: konfigurasi (app_setting), user & RBAC (app_user/role/user_role/menu/role_menu_access),
 --      sesi (refresh_token), audit_log, registri versi (schema_migration),
---      + CONTOH CRUD NETRAL (sample_item) sebagai acuan tabel fitur,
---      + MASTER DATA: uom (satuan) & product.
+--      + CONTOH CRUD NETRAL (sample_item) sebagai acuan tabel fitur.
 -- Konvensi: snake_case, UUID primary key, timestamptz (UTC), deny-by-default RBAC.
 -- PRA-RILIS: file ini boleh ditimpa (lalu `pnpm db:reset`). SEJAK RILIS PERTAMA: beku
 -- (checksum di meta/checksums.json) → perubahan berikutnya = migrasi baru 0002, 0003, ...
@@ -17,8 +16,6 @@
 -- =============================================================
 CREATE TYPE user_status        AS ENUM ('ACTIVE', 'INACTIVE', 'LOCKED');
 CREATE TYPE sample_item_status AS ENUM ('ACTIVE', 'INACTIVE');
--- Pelacakan stok per produk: tanpa pelacakan, per batch/lot, atau per nomor seri.
-CREATE TYPE product_traceability AS ENUM ('NONE', 'BATCH', 'SERIAL');
 
 -- =============================================================
 -- Trigger util: auto-update kolom updated_at
@@ -151,45 +148,6 @@ CREATE TRIGGER trg_sample_item_updated BEFORE UPDATE ON sample_item
 CREATE INDEX idx_sample_item_status ON sample_item(status);
 
 -- =============================================================
--- 3b. MASTER DATA — UOM & PRODUCT (menu master_products)
--- =============================================================
--- Satuan dasar (PCS, KG, ...). Dirujuk product.uom_id. `code` = kunci stabil yang dipakai API/FE.
-CREATE TABLE uom (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    code       VARCHAR(20) NOT NULL UNIQUE,
-    name       VARCHAR(60) NOT NULL,
-    is_active  BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- Product ID tampil (code) dibuat otomatis oleh DB: PRD-000001, PRD-000002, ...
--- (lebih dari 6 digit tetap utuh, mis. PRD-1000000 — lpad tidak memotong).
-CREATE SEQUENCE product_code_seq;
-CREATE OR REPLACE FUNCTION next_product_code()
-RETURNS VARCHAR AS $$
-  SELECT 'PRD-' || lpad(n::text, GREATEST(6, length(n::text)), '0')
-  FROM nextval('product_code_seq') AS n;
-$$ LANGUAGE sql;
-
-CREATE TABLE product (
-    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),       -- id internal (FK dari tabel lain)
-    code         VARCHAR(30) NOT NULL UNIQUE DEFAULT next_product_code(), -- Product ID untuk manusia/label
-    name         VARCHAR(150) NOT NULL,
-    description  TEXT,
-    -- Hanya URL gambar yang disimpan; file-nya di penyimpanan file (lihat FileStorage, UPLOAD_DIR).
-    picture_url  VARCHAR(500),
-    uom_id       UUID NOT NULL REFERENCES uom(id) ON DELETE RESTRICT,
-    traceability product_traceability NOT NULL DEFAULT 'NONE',
-    barcode      VARCHAR(64) UNIQUE,                               -- opsional; NULL boleh banyak
-    created_by   UUID REFERENCES app_user(id) ON DELETE RESTRICT,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TRIGGER trg_product_updated BEFORE UPDATE ON product
-    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE INDEX idx_product_uom ON product(uom_id);
-
--- =============================================================
 -- 4. AUDIT LOG — jejak aksi (auth/admin/master). Append-only.
 -- =============================================================
 CREATE TABLE audit_log (
@@ -241,4 +199,4 @@ CREATE TABLE schema_migration (
 );
 
 -- Registri versi app — WAJIB baris terakhir setiap skrip migrasi.
-INSERT INTO schema_migration(version, description) VALUES ('0001', 'boilerplate: auth, rbac, audit, sample_item, uom, product');
+INSERT INTO schema_migration(version, description) VALUES ('0001', 'boilerplate: auth, rbac, audit, sample_item');

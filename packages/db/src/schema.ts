@@ -136,44 +136,6 @@ export const sampleItem = pgTable("sample_item", {
 	unique("sample_item_code_key").on(table.code),
 ]);
 
-export const uom = pgTable("uom", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	code: varchar({ length: 20 }).notNull(),
-	name: varchar({ length: 60 }).notNull(),
-	isActive: boolean("is_active").default(true).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	unique("uom_code_key").on(table.code),
-]);
-
-export const product = pgTable("product", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	code: varchar({ length: 30 }).default(sql`next_product_code()`).notNull(), // introspect menulis default(next_product_code()) → bungkus sql``
-	name: varchar({ length: 150 }).notNull(),
-	description: text(),
-	pictureUrl: varchar("picture_url", { length: 500 }),
-	uomId: uuid("uom_id").notNull(),
-	traceability: productTraceability().default('NONE').notNull(),
-	barcode: varchar({ length: 64 }),
-	createdBy: uuid("created_by"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("idx_product_uom").using("btree", table.uomId.asc().nullsLast().op("uuid_ops")),
-	foreignKey({
-			columns: [table.uomId],
-			foreignColumns: [uom.id],
-			name: "product_uom_id_fkey"
-		}).onDelete("restrict"),
-	foreignKey({
-			columns: [table.createdBy],
-			foreignColumns: [appUser.id],
-			name: "product_created_by_fkey"
-		}).onDelete("restrict"),
-	unique("product_code_key").on(table.code),
-	unique("product_barcode_key").on(table.barcode),
-]);
-
 export const auditLog = pgTable("audit_log", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
 	userId: uuid("user_id"),
@@ -221,4 +183,42 @@ export const refreshToken = pgTable("refresh_token", {
 			name: "refresh_token_replaced_by_fkey"
 		}).onDelete("set null"),
 	unique("refresh_token_token_hash_key").on(table.tokenHash),
+]);
+
+export const uom = pgTable("uom", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	code: varchar({ length: 20 }).notNull(),
+	name: varchar({ length: 60 }).notNull(),
+	isActive: boolean("is_active").default(true).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	unique("uom_code_key").on(table.code),
+]);
+
+export const product = pgTable("product", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	code: varchar({ length: 30 }).default(sql`next_product_code()`).notNull(), // introspect menulis default(next_product_code()) → bungkus sql``
+	name: varchar({ length: 150 }).notNull(),
+	description: text(),
+	pictureUrl: varchar("picture_url", { length: 500 }),
+	uomId: uuid("uom_id").notNull(),
+	traceability: productTraceability().default('NONE').notNull(),
+	barcode: varchar({ length: 64 }),
+	createdBy: uuid("created_by"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("idx_product_uom").using("btree", table.uomId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.uomId],
+			foreignColumns: [uom.id],
+			name: "product_uom_id_fkey"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [appUser.id],
+			name: "product_created_by_fkey"
+		}).onDelete("restrict"),
+	unique("product_code_key").on(table.code),
+	unique("product_barcode_key").on(table.barcode),
 ]);

@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { currentSchemaVersion, isSchemaInRange, runMigrations, runSeed } from '../src';
 import { startPostgres } from './pg';
 
-/** Uji integrasi: migrasi dari nol + seed 2× pada PG 14 (versi minimum target). */
-describe('migrasi 0001 di PostgreSQL 14', () => {
+/** Uji integrasi: semua migrasi dari nol + seed 2× pada PG 14 (versi minimum target). */
+describe('migrasi dari nol di PostgreSQL 14', () => {
   let container: StartedPostgreSqlContainer;
   let pool: pg.Pool;
 
@@ -22,9 +22,10 @@ describe('migrasi 0001 di PostgreSQL 14', () => {
     await runMigrations(pool);
     await runMigrations(pool);
     const v = await currentSchemaVersion(pool);
-    expect(v).toBe('0001');
-    expect(isSchemaInRange(v, '0001', '0001')).toBe(true);
-    expect(isSchemaInRange(v, '0002', '0005')).toBe(false);
+    expect(v).toBe('0002');
+    expect(isSchemaInRange(v, '0001', '0002')).toBe(true);
+    expect(isSchemaInRange(v, '0001', '0001')).toBe(false); // app lama menolak schema lebih baru
+    expect(isSchemaInRange(v, '0003', '0005')).toBe(false);
   });
 
   it('seed idempoten: 2 user, 6 role, 6 menu, 8 uom', async () => {
