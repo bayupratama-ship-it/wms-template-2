@@ -15,6 +15,13 @@
       "when": 1794787200000,
       "tag": "0002_products",
       "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1799366400000,
+      "tag": "0003_uom_categories",
+      "breakpoints": false
     }
   ]
 }

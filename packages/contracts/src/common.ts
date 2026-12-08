@@ -42,5 +42,8 @@ export const ERROR_REASONS = [
   'UOM_NOT_FOUND',
   'IMAGE_TOO_LARGE',
   'IMAGE_TYPE_INVALID',
+  // uom
+  'CATEGORY_MISMATCH',
+  'INVALID_REFERENCE',
 ] as const;
 export type ErrorReason = (typeof ERROR_REASONS)[number];

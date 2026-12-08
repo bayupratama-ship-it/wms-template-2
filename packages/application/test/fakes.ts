@@ -9,8 +9,8 @@ import type {
   UnitOfWork,
   UserRecord,
 } from '../src';
-import type { ProductDto, SampleItemDto } from '@wms/contracts';
-import type { MenuAccessFlags } from '@wms/domain';
+import type { ProductDto, SampleItemDto, UomCategoryDto, UomDto } from '@wms/contracts';
+import { formatUomQty, type MenuAccessFlags, toOdooTypeRatio } from '@wms/domain';
 
 /**
  * Repository palsu (in-memory) untuk unit test use-case — cepat, tanpa DB.
@@ -65,6 +65,8 @@ export type World = {
   audit: AuditEntry[];
   items: SampleItemDto[];
   products: ProductDto[];
+  uomCategories: UomCategoryDto[];
+  uoms: UomDto[];
   /** key → isi file yang "tersimpan" di FakeStorage. */
   files: Map<string, Uint8Array>;
 };
@@ -94,9 +96,13 @@ export function world(): World {
         { menuCode: 'sample_items', ...flags(true, true, true, true) },
         { menuCode: 'admin_users', ...flags(true, true, true, true) },
         { menuCode: 'master_products', ...flags(true, true, true, true) },
+        { menuCode: 'master_uom', ...flags(true, true, true, true) },
       ],
       u2: [{ menuCode: 'sample_items', ...flags(true, true, true, false) }],
-      u3: [{ menuCode: 'master_products', ...flags(true, false, false, false) }],
+      u3: [
+        { menuCode: 'master_products', ...flags(true, false, false, false) },
+        { menuCode: 'master_uom', ...flags(true, false, false, false) },
+      ],
     },
     settings: {
       login_max_failed_attempts: { value: '3', dataType: 'integer' },
@@ -107,6 +113,68 @@ export function world(): World {
     audit: [],
     items: [],
     products: [],
+    uomCategories: [
+      {
+        id: 'cat-unit',
+        code: 'UNIT',
+        name: 'Unit',
+        uom_count: 1,
+        uoms: [
+          {
+            id: 'uom-pcs',
+            code: 'PCS',
+            name: 'Pieces',
+            is_reference: true,
+            is_active: true,
+          },
+        ],
+        created_at: '2026-01-01T00:00:00Z',
+      },
+      {
+        id: 'cat-weight',
+        code: 'WEIGHT',
+        name: 'Weight',
+        uom_count: 1,
+        uoms: [
+          {
+            id: 'uom-kg',
+            code: 'KG',
+            name: 'Kilogram',
+            is_reference: true,
+            is_active: true,
+          },
+        ],
+        created_at: '2026-01-01T00:00:00Z',
+      },
+    ],
+    uoms: [
+      {
+        id: 'uom-pcs',
+        code: 'PCS',
+        name: 'Pieces',
+        category: { id: 'cat-unit', code: 'UNIT', name: 'Unit' },
+        ratio_to_ref: '1',
+        is_reference: true,
+        uom_type: 'reference',
+        ratio: '1',
+        is_active: true,
+        used: false,
+        created_at: '2026-01-01T00:00:00Z',
+      },
+      {
+        id: 'uom-kg',
+        code: 'KG',
+        name: 'Kilogram',
+        category: { id: 'cat-weight', code: 'WEIGHT', name: 'Weight' },
+        ratio_to_ref: '1',
+        is_reference: true,
+        uom_type: 'reference',
+        ratio: '1',
+        is_active: true,
+        used: false,
+        created_at: '2026-01-01T00:00:00Z',
+      },
+    ],
     files: new Map(),
   };
 }
@@ -256,6 +324,113 @@ export function uow(w: World): UnitOfWork {
           updated_at: now,
         });
         return id;
+      },
+    },
+    uom: {
+      listCategories: async () =>
+        w.uomCategories.map((c) => {
+          const uoms = w.uoms
+            .filter((u) => u.category.id === c.id)
+            .map((u) => ({
+              id: u.id,
+              code: u.code,
+              name: u.name,
+              is_reference: u.is_reference,
+              is_active: u.is_active,
+            }));
+          return { ...c, uom_count: uoms.length, uoms };
+        }),
+      findCategoryById: async (id) => {
+        const c = w.uomCategories.find((x) => x.id === id);
+        if (!c) return null;
+        const uoms = w.uoms
+          .filter((u) => u.category.id === c.id)
+          .map((u) => ({
+            id: u.id,
+            code: u.code,
+            name: u.name,
+            is_reference: u.is_reference,
+            is_active: u.is_active,
+          }));
+        return { ...c, uom_count: uoms.length, uoms };
+      },
+      categoryCodeExists: async (code) => w.uomCategories.some((c) => c.code === code),
+      insertCategory: async (p) => {
+        const id = `cat-${p.code.toLowerCase()}`;
+        w.uomCategories.push({
+          id,
+          code: p.code,
+          name: p.name,
+          uom_count: 0,
+          uoms: [],
+          created_at: new Date().toISOString(),
+        });
+        return id;
+      },
+      updateCategory: async (id, p) => {
+        const c = w.uomCategories.find((x) => x.id === id)!;
+        if (p.name !== undefined) c.name = p.name;
+      },
+      lockCategory: async (id) => w.uomCategories.some((c) => c.id === id),
+      deleteCategory: async (id) => {
+        w.uomCategories = w.uomCategories.filter((c) => c.id !== id);
+      },
+      list: async (q) => {
+        let rows = [...w.uoms];
+        if (q.category_id) rows = rows.filter((u) => u.category.id === q.category_id);
+        if (q.active === true) rows = rows.filter((u) => u.is_active);
+        if (q.active === false) rows = rows.filter((u) => !u.is_active);
+        return { rows, total: rows.length };
+      },
+      listOptions: async () =>
+        w.uoms.filter((u) => u.is_active).map((u) => ({ code: u.code, name: u.name })),
+      findById: async (id) => w.uoms.find((u) => u.id === id) ?? null,
+      findByCode: async (code) => w.uoms.find((u) => u.code === code) ?? null,
+      codeExists: async (code) => w.uoms.some((u) => u.code === code),
+      findReferenceInCategory: async (categoryId) => {
+        const u = w.uoms.find((x) => x.category.id === categoryId && x.is_reference);
+        return u ? { id: u.id, code: u.code } : null;
+      },
+      countInCategory: async (categoryId) =>
+        w.uoms.filter((u) => u.category.id === categoryId).length,
+      insert: async (p) => {
+        const cat = w.uomCategories.find((c) => c.id === p.category_id)!;
+        const id = `uom-${p.code.toLowerCase()}`;
+        const odoo = toOdooTypeRatio(p.ratio_to_ref, p.is_reference);
+        w.uoms.push({
+          id,
+          code: p.code,
+          name: p.name,
+          category: { id: cat.id, code: cat.code, name: cat.name },
+          ratio_to_ref: String(p.ratio_to_ref),
+          is_reference: p.is_reference,
+          uom_type: odoo.uom_type,
+          ratio: formatUomQty(odoo.ratio),
+          is_active: true,
+          used: false,
+          created_at: new Date().toISOString(),
+        });
+        return id;
+      },
+      update: async (id, p) => {
+        const u = w.uoms.find((x) => x.id === id)!;
+        if (p.name !== undefined) u.name = p.name;
+        if (p.ratio_to_ref !== undefined) u.ratio_to_ref = String(p.ratio_to_ref);
+        if (p.is_reference !== undefined) u.is_reference = p.is_reference;
+        if (p.is_active !== undefined) u.is_active = p.is_active;
+        if (p.category_id !== undefined) {
+          const cat = w.uomCategories.find((c) => c.id === p.category_id)!;
+          u.category = { id: cat.id, code: cat.code, name: cat.name };
+        }
+        if (p.ratio_to_ref !== undefined || p.is_reference !== undefined) {
+          const odoo = toOdooTypeRatio(Number(u.ratio_to_ref), u.is_reference);
+          u.uom_type = odoo.uom_type;
+          u.ratio = formatUomQty(odoo.ratio);
+        }
+      },
+      lock: async (id) => w.uoms.some((u) => u.id === id),
+      delete: async (id) => {
+        w.uoms = w.uoms.filter((u) => u.id !== id);
       },
     },
   };

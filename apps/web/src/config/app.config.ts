@@ -31,7 +31,7 @@ export const NAV: NavItem[] = [
     key: 'master',
     icon: 'database',
     titleKey: 'nav.master',
-    children: [leaf('/master/products')],
+    children: [leaf('/master/products'), leaf('/master/uom')],
   },
   {
     key: 'admin',

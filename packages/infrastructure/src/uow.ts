@@ -7,6 +7,7 @@ import { DrizzleProductRepository } from './repos/products';
 import { DrizzleRefreshTokenRepository } from './repos/refresh-tokens';
 import { DrizzleSampleItemRepository } from './repos/sample-items';
 import type { Tx } from './repos/tx';
+import { DrizzleUomRepository } from './repos/uom';
 import { DrizzleUserAdminRepository } from './repos/user-admin';
 import { DrizzleUserRepository } from './repos/users';
 
@@ -21,6 +22,7 @@ function repos(tx: Tx): Repos {
     userAdmin: new DrizzleUserAdminRepository(tx),
     sampleItems: new DrizzleSampleItemRepository(tx),
     products: new DrizzleProductRepository(tx),
+    uom: new DrizzleUomRepository(tx),
   };
 }
 

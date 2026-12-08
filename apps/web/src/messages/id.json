@@ -47,6 +47,7 @@
     "sample_items": "Sample Items",
     "master": "Master Data",
     "master_products": "Produk",
+    "master_uom": "Satuan (UOM)",
     "admin": "Administrasi",
     "admin_users": "Users"
   },
@@ -81,7 +82,9 @@
     "BARCODE_TAKEN": "Barcode sudah dipakai produk lain.",
     "UOM_NOT_FOUND": "Satuan (UOM) tidak dikenal.",
     "IMAGE_TOO_LARGE": "Ukuran gambar maksimal 2 MB.",
-    "IMAGE_TYPE_INVALID": "Gambar harus berformat JPEG, PNG, atau WebP."
+    "IMAGE_TYPE_INVALID": "Gambar harus berformat JPEG, PNG, atau WebP.",
+    "CATEGORY_MISMATCH": "Konversi hanya antar satuan dalam kategori yang sama.",
+    "INVALID_REFERENCE": "Aturan satuan referensi tidak terpenuhi."
   },
   "status": {
     "ACTIVE": "Aktif",
@@ -185,5 +188,44 @@
     "emptyFiltered": "Tidak ada produk yang cocok dengan filter.",
     "uomShort": "UOM",
     "createdAt": "Dibuat"
+  },
+  "uom": {
+    "description": "Kelola kategori, lalu isi satuan dengan Type (Reference / Bigger / Smaller) dan Ratio.",
+    "code": "Kode",
+    "name": "Nama",
+    "category": "Kategori satuan",
+    "categories": "Kategori UOM",
+    "categoryName": "Nama kategori",
+    "addCategory": "Kategori baru",
+    "categoryCreated": "Kategori dibuat.",
+    "categoryDeleted": "Kategori dihapus.",
+    "emptyCategories": "Belum ada kategori.",
+    "units": "Satuan",
+    "unitName": "Nama satuan",
+    "noUnits": "Belum ada satuan di kategori ini.",
+    "backToCategories": "Kembali ke kategori",
+    "categoryDetailHint": "Seperti Odoo: satu referensi per kategori; Bigger/Smaller memakai Ratio relatif ke referensi.",
+    "typeLabel": "Tipe",
+    "type": {
+      "reference": "Satuan referensi kategori ini",
+      "bigger": "Lebih besar dari referensi",
+      "smaller": "Lebih kecil dari referensi"
+    },
+    "ratio": "Ratio",
+    "ratioInvalid": "Ratio tidak valid. Pakai titik atau koma, mis. 0.00001 atau 0,00001.",
+    "active": "Aktif",
+    "addLine": "Tambah baris",
+    "created": "Satuan dibuat.",
+    "updated": "Satuan diperbarui.",
+    "unitDeleted": "Satuan dihapus.",
+    "confirmDelete": "Hapus satuan {name}?",
+    "confirmDeleteDesc": "Hanya bisa dihapus jika belum dipakai produk.",
+    "confirmDeleteCategory": "Hapus kategori {code}?",
+    "convertTitle": "Coba konversi",
+    "convertHint": "Hanya dalam kategori ini (mis. 1 Dozen = 12 Units).",
+    "convert": "Konversi",
+    "qty": "Jumlah",
+    "from": "Dari",
+    "to": "Ke"
   }
 }

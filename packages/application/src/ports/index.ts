@@ -15,6 +15,13 @@ import type {
   SampleItemDto,
   SampleItemListQuery,
   SampleItemUpdate,
+  UomCategoryCreate,
+  UomCategoryDto,
+  UomCategoryUpdate,
+  UomDto,
+  UomListQuery,
+  UomOptionDto,
+  UomWrite,
   UserDto,
   UserListQuery,
   UserStatus,
@@ -149,6 +156,34 @@ export interface ProductRepository {
   insert(p: ProductInsert, createdBy: string): Promise<string>;
 }
 
+// ── Master Data: UOM ─────────────────────────────────────────────────────────
+export interface UomRepository {
+  listCategories(): Promise<UomCategoryDto[]>;
+  findCategoryById(id: string): Promise<UomCategoryDto | null>;
+  categoryCodeExists(code: string): Promise<boolean>;
+  insertCategory(p: UomCategoryCreate): Promise<string>;
+  updateCategory(id: string, p: UomCategoryUpdate): Promise<void>;
+  lockCategory(id: string): Promise<boolean>;
+  deleteCategory(id: string): Promise<void>;
+
+  list(q: UomListQuery): Promise<{ rows: UomDto[]; total: number }>;
+  listOptions(): Promise<UomOptionDto[]>;
+  findById(id: string): Promise<UomDto | null>;
+  findByCode(code: string): Promise<UomDto | null>;
+  codeExists(code: string): Promise<boolean>;
+  findReferenceInCategory(categoryId: string): Promise<{ id: string; code: string } | null>;
+  countInCategory(categoryId: string): Promise<number>;
+  insert(p: UomWrite): Promise<string>;
+  update(
+    id: string,
+    p: Partial<Pick<UomWrite, 'name' | 'category_id' | 'ratio_to_ref' | 'is_reference'>> & {
+      is_active?: boolean;
+    },
+  ): Promise<void>;
+  lock(id: string): Promise<boolean>;
+  delete(id: string): Promise<void>;
+}
+
 /** Semua repository berbagi SATU transaksi (UnitOfWork). */
 export type Repos = {
   users: UserRepository;
@@ -159,6 +194,7 @@ export type Repos = {
   userAdmin: UserAdminRepository;
   sampleItems: SampleItemRepository;
   products: ProductRepository;
+  uom: UomRepository;
 };
 
 export interface UnitOfWork {

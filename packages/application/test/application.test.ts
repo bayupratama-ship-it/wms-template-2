@@ -39,6 +39,7 @@ describe('login', () => {
     expect(Object.keys(me.menuAccess).sort()).toEqual([
       'admin_users',
       'master_products',
+      'master_uom',
       'sample_items',
     ]);
     expect(me.user.must_change_password).toBe(true);

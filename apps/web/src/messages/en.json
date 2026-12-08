@@ -47,6 +47,7 @@
     "sample_items": "Sample Items",
     "master": "Master Data",
     "master_products": "Products",
+    "master_uom": "Units of Measure",
     "admin": "Administration",
     "admin_users": "Users"
   },
@@ -81,7 +82,9 @@
     "BARCODE_TAKEN": "Barcode is already used by another product.",
     "UOM_NOT_FOUND": "Unknown unit of measure (UOM).",
     "IMAGE_TOO_LARGE": "Image must be 2 MB or smaller.",
-    "IMAGE_TYPE_INVALID": "Image must be JPEG, PNG, or WebP."
+    "IMAGE_TYPE_INVALID": "Image must be JPEG, PNG, or WebP.",
+    "CATEGORY_MISMATCH": "Conversion is only allowed within the same category.",
+    "INVALID_REFERENCE": "Reference unit of measure rules were not met."
   },
   "status": {
     "ACTIVE": "Active",
@@ -185,5 +188,44 @@
     "emptyFiltered": "No products match the filters.",
     "uomShort": "UOM",
     "createdAt": "Created"
+  },
+  "uom": {
+    "description": "Odoo-style: manage categories, then units with Type (Reference / Bigger / Smaller) and Ratio.",
+    "code": "Code",
+    "name": "Name",
+    "category": "Unit of Measure Category",
+    "categories": "UOM categories",
+    "categoryName": "Category name",
+    "addCategory": "New category",
+    "categoryCreated": "Category created.",
+    "categoryDeleted": "Category deleted.",
+    "emptyCategories": "No categories yet.",
+    "units": "Units of Measure",
+    "unitName": "Unit of Measure",
+    "noUnits": "No units in this category yet.",
+    "backToCategories": "Back to categories",
+    "categoryDetailHint": "Like Odoo: one reference per category; Bigger/Smaller use Ratio relative to the reference.",
+    "typeLabel": "Type",
+    "type": {
+      "reference": "Reference Unit of Measure for this category",
+      "bigger": "Bigger than the reference Unit of Measure",
+      "smaller": "Smaller than the reference Unit of Measure"
+    },
+    "ratio": "Ratio",
+    "ratioInvalid": "Invalid ratio. Use dot or comma, e.g. 0.00001 or 0,00001.",
+    "active": "Active",
+    "addLine": "Add a line",
+    "created": "Unit created.",
+    "updated": "Unit updated.",
+    "unitDeleted": "Unit deleted.",
+    "confirmDelete": "Delete unit {name}?",
+    "confirmDeleteDesc": "Can only be deleted if not used by a product.",
+    "confirmDeleteCategory": "Delete category {code}?",
+    "convertTitle": "Try conversion",
+    "convertHint": "Only within this category (e.g. 1 Dozen = 12 Units).",
+    "convert": "Convert",
+    "qty": "Quantity",
+    "from": "From",
+    "to": "To"
   }
 }

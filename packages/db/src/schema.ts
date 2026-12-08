@@ -1,6 +1,6 @@
 // GENERATED oleh `pnpm --filter @wms/db introspect` dari DB hasil migrasi — JANGAN edit manual.
 // Sumber kebenaran objek DB = migrations/*.sql; regenerasi setelah migrasi baru (lihat README §DB).
-import { pgTable, foreignKey, unique, uuid, varchar, text, timestamp, boolean, integer, index, jsonb, inet, pgSequence, pgEnum } from "drizzle-orm/pg-core"
+import { pgTable, foreignKey, unique, uuid, varchar, text, timestamp, boolean, integer, index, jsonb, inet, pgSequence, pgEnum, numeric } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 export const productTraceability = pgEnum("product_traceability", ['NONE', 'BATCH', 'SERIAL'])
@@ -185,13 +185,31 @@ export const refreshToken = pgTable("refresh_token", {
 	unique("refresh_token_token_hash_key").on(table.tokenHash),
 ]);
 
+export const uomCategory = pgTable("uom_category", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	code: varchar({ length: 20 }).notNull(),
+	name: varchar({ length: 60 }).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	unique("uom_category_code_key").on(table.code),
+]);
+
 export const uom = pgTable("uom", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
 	code: varchar({ length: 20 }).notNull(),
 	name: varchar({ length: 60 }).notNull(),
+	categoryId: uuid("category_id").notNull(),
+	ratioToRef: numeric("ratio_to_ref", { precision: 18, scale: 6 }).default('1').notNull(),
+	isReference: boolean("is_reference").default(false).notNull(),
 	isActive: boolean("is_active").default(true).notNull(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
+	index("idx_uom_category").using("btree", table.categoryId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.categoryId],
+			foreignColumns: [uomCategory.id],
+			name: "uom_category_id_fkey"
+		}).onDelete("restrict"),
 	unique("uom_code_key").on(table.code),
 ]);
 

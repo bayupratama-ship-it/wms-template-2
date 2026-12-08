@@ -34,6 +34,7 @@ SELECT c.code, c.name, c.route, p.id, c.sort_order
 FROM (VALUES
   ('sample_items',    'Sample Items', '/sample/items',    'sample', 1),
   ('master_products', 'Products',     '/master/products', 'master', 1),
+  ('master_uom',      'Units of Measure', '/master/uom',  'master', 2),
   ('admin_users',     'Users',        '/admin/users',     'admin',  1)
 ) AS c(code, name, route, parent_code, sort_order)
 JOIN menu p ON p.code = c.parent_code
@@ -119,19 +120,30 @@ JOIN role r     ON r.code = x.role_code
 ON CONFLICT (user_id, role_id) DO NOTHING;
 
 -- =============================================================
--- 6. MASTER UOM (satuan dasar)
--- Daftar ini SAMA dengan opsi hardcode FE (apps/web/src/features/master-products/services/uom.ts)
--- sampai endpoint GET /api/v1/master/uom tersedia — dijaga tes uom-sync.
+-- 6. MASTER UOM (kategori + satuan + rasio ke referensi, pola Odoo)
+-- ratio_to_ref = berapa unit referensi = 1 satuan ini. Konversi hanya dalam 1 kategori.
+-- BOX/PACK default ratio 1 (satuan hitung) — ubah di Master UOM bila isi kemasan tetap.
 -- =============================================================
-INSERT INTO uom (code, name) VALUES
-  ('PCS',  'Pieces'),
-  ('BOX',  'Box'),
-  ('PACK', 'Pack'),
-  ('KG',   'Kilogram'),
-  ('G',    'Gram'),
-  ('L',    'Liter'),
-  ('ML',   'Mililiter'),
-  ('M',    'Meter')
+INSERT INTO uom_category (code, name) VALUES
+  ('UNIT',   'Unit'),
+  ('WEIGHT', 'Weight'),
+  ('VOLUME', 'Volume'),
+  ('LENGTH', 'Length')
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO uom (code, name, category_id, ratio_to_ref, is_reference)
+SELECT v.code, v.name, c.id, v.ratio, v.is_ref
+FROM (VALUES
+  ('PCS',  'Pieces',    'UNIT',   1::numeric,      true),
+  ('BOX',  'Box',       'UNIT',   1::numeric,      false),
+  ('PACK', 'Pack',      'UNIT',   1::numeric,      false),
+  ('KG',   'Kilogram',  'WEIGHT', 1::numeric,      true),
+  ('G',    'Gram',      'WEIGHT', 0.001::numeric,  false),
+  ('L',    'Liter',     'VOLUME', 1::numeric,      true),
+  ('ML',   'Mililiter', 'VOLUME', 0.001::numeric,  false),
+  ('M',    'Meter',     'LENGTH', 1::numeric,      true)
+) AS v(code, name, cat, ratio, is_ref)
+JOIN uom_category c ON c.code = v.cat
 ON CONFLICT (code) DO NOTHING;
 
 COMMIT;
