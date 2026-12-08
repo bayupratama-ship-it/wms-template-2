@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  convertUom,
-  createUom,
-  createUomCategory,
-  deleteUom,
-  listUom,
-} from '../src';
+import { convertUom, createUom, createUomCategory, deleteUom, listUom } from '../src';
 import { uow, world } from './fakes';
 
 async function reason(p: Promise<unknown>) {

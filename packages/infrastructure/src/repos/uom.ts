@@ -15,21 +15,19 @@ import type { Tx } from './tx';
 
 const { uom, uomCategory } = schema;
 
-function enrichUom(
-  r: {
-    id: string;
-    code: string;
-    name: string;
-    ratioToRef: string;
-    isReference: boolean;
-    isActive: boolean;
-    createdAt: string;
-    categoryId: string;
-    categoryCode: string;
-    categoryName: string;
-    used: boolean;
-  },
-): UomDto {
+function enrichUom(r: {
+  id: string;
+  code: string;
+  name: string;
+  ratioToRef: string;
+  isReference: boolean;
+  isActive: boolean;
+  createdAt: string;
+  categoryId: string;
+  categoryCode: string;
+  categoryName: string;
+  used: boolean;
+}): UomDto {
   const odoo = toOdooTypeRatio(Number(r.ratioToRef), r.isReference);
   return {
     id: r.id,
@@ -224,11 +222,7 @@ export class DrizzleUomRepository implements UomRepository {
   }
 
   async codeExists(code: string) {
-    const [r] = await this.tx
-      .select({ id: uom.id })
-      .from(uom)
-      .where(eq(uom.code, code))
-      .limit(1);
+    const [r] = await this.tx.select({ id: uom.id }).from(uom).where(eq(uom.code, code)).limit(1);
     return !!r;
   }
 

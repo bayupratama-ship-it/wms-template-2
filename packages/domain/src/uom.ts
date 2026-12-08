@@ -12,8 +12,7 @@ export const UOM_TYPES = ['reference', 'bigger', 'smaller'] as const;
 export type UomType = (typeof UOM_TYPES)[number];
 
 export function convertUomQty(qty: number, fromRatioToRef: number, toRatioToRef: number): number {
-  if (!(fromRatioToRef > 0) || !(toRatioToRef > 0))
-    throw new Error('ratio_to_ref harus > 0');
+  if (!(fromRatioToRef > 0) || !(toRatioToRef > 0)) throw new Error('ratio_to_ref harus > 0');
   return (qty * fromRatioToRef) / toRatioToRef;
 }
 

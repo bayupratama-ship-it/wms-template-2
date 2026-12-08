@@ -23,8 +23,7 @@ export const uomKeys = {
   options: ['master-uom', 'options'] as const,
 };
 
-export const fetchUomList = (q: Partial<UomListQuery>) =>
-  api<UomDto[]>(`${PATH}?${qs(q)}`);
+export const fetchUomList = (q: Partial<UomListQuery>) => api<UomDto[]>(`${PATH}?${qs(q)}`);
 
 export const fetchUomCategories = () =>
   api<UomCategoryDto[]>(`${PATH}/categories`).then((r) => r.data);

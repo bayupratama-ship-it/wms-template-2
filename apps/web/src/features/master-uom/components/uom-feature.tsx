@@ -47,11 +47,7 @@ export function UomFeature({
     );
   }
   return (
-    <CategoryList
-      canCreate={canCreate}
-      canDelete={canDelete}
-      onOpen={(id) => setSelectedId(id)}
-    />
+    <CategoryList canCreate={canCreate} canDelete={canDelete} onOpen={(id) => setSelectedId(id)} />
   );
 }
 
@@ -269,12 +265,7 @@ function CategoryDetail({
   const fail = (e: unknown) => toast.error(errorText(t, e));
 
   const saveLine = useMutation({
-    mutationFn: async (row: {
-      id?: string;
-      name: string;
-      uom_type: UomType;
-      ratio: number;
-    }) => {
+    mutationFn: async (row: { id?: string; name: string; uom_type: UomType; ratio: number }) => {
       if (row.id) {
         return updateUomApi({
           id: row.id,

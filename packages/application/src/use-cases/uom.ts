@@ -266,8 +266,7 @@ export async function deleteUom(uow: UnitOfWork, actor: string, id: string) {
     if (!(await r.uom.lock(id)))
       throw new DomainError('NOT_FOUND', undefined, 'Satuan tidak ditemukan');
     const before = (await r.uom.findById(id))!;
-    if (before.used)
-      throw new DomainError('CONFLICT', 'IN_USE', 'Satuan masih dipakai produk');
+    if (before.used) throw new DomainError('CONFLICT', 'IN_USE', 'Satuan masih dipakai produk');
     if (before.is_reference) {
       const siblings = await r.uom.countInCategory(before.category.id);
       if (siblings > 1)
@@ -298,19 +297,14 @@ export async function convertUom(uow: UnitOfWork, actor: string, input: UomConve
     const to = input.to_uom_id
       ? await r.uom.findById(input.to_uom_id)
       : await r.uom.findByCode(input.to_code!);
-    if (!from || !to)
-      throw new DomainError('NOT_FOUND', 'UOM_NOT_FOUND', 'Satuan tidak ditemukan');
+    if (!from || !to) throw new DomainError('NOT_FOUND', 'UOM_NOT_FOUND', 'Satuan tidak ditemukan');
     if (from.category.id !== to.category.id)
       throw new DomainError(
         'BUSINESS_RULE',
         'CATEGORY_MISMATCH',
         'Konversi hanya antar satuan dalam kategori yang sama',
       );
-    const result = convertUomQty(
-      input.qty,
-      Number(from.ratio_to_ref),
-      Number(to.ratio_to_ref),
-    );
+    const result = convertUomQty(input.qty, Number(from.ratio_to_ref), Number(to.ratio_to_ref));
     return {
       qty: formatUomQty(input.qty),
       result: formatUomQty(result),
