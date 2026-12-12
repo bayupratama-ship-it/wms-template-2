@@ -386,7 +386,7 @@ function CategoryDetail({
                     inputMode="decimal"
                     disabled={draft.uom_type === 'reference'}
                     value={draft.ratio}
-                    placeholder="1 atau 0,00001"
+                    placeholder={t('uom.ratioPlaceholder')}
                     onChange={(e) => setDraft({ ...draft, ratio: e.target.value })}
                   />
                 </td>
@@ -404,6 +404,10 @@ function CategoryDetail({
                         const ratio = parseDecimal(draft.ratio);
                         if (ratio === null || !(ratio > 0)) {
                           toast.error(t('uom.ratioInvalid'));
+                          return;
+                        }
+                        if (draft.uom_type !== 'reference' && !(ratio >= 1)) {
+                          toast.error(t('uom.ratioMustBeAtLeastOne'));
                           return;
                         }
                         saveLine.mutate({
@@ -549,7 +553,7 @@ function UomLine({
           inputMode="decimal"
           disabled={uomType === 'reference'}
           value={ratio}
-          placeholder="1 atau 0,00001"
+          placeholder={t('uom.ratioPlaceholder')}
           onChange={(e) => setRatio(e.target.value)}
         />
       </td>
@@ -568,6 +572,10 @@ function UomLine({
               const n = parseDecimal(ratio);
               if (n === null || !(n > 0)) {
                 toast.error(t('uom.ratioInvalid'));
+                return;
+              }
+              if (uomType !== 'reference' && !(n >= 1)) {
+                toast.error(t('uom.ratioMustBeAtLeastOne'));
                 return;
               }
               await onSave({ name, uom_type: uomType, ratio: n });

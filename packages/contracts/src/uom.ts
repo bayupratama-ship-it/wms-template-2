@@ -52,7 +52,10 @@ export const uomCreate = z
     name: z.string().trim().min(1, 'wajib diisi').max(60),
     category_id: uuid,
     uom_type: z.enum(UOM_TYPES),
-    /** Rasio gaya Odoo (bukan ratio_to_ref mentah). */
+    /**
+     * Rasio gaya Odoo (bukan ratio_to_ref mentah).
+     * bigger/smaller: wajib ≥ 1 (mis. Dozen=12, ml=1000). Koma/titik OK: `1,5`.
+     */
     ratio: z.number().positive('rasio harus > 0'),
   })
   .superRefine((v, ctx) => {
@@ -60,6 +63,13 @@ export const uomCreate = z
       ctx.addIssue({
         code: 'custom',
         message: 'satuan referensi wajib rasio 1',
+        path: ['ratio'],
+      });
+    }
+    if (v.uom_type !== 'reference' && !(v.ratio >= 1)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'ratio bigger/smaller wajib ≥ 1 (ml = Lebih kecil + 1000, bukan 0,001)',
         path: ['ratio'],
       });
     }
@@ -80,6 +90,18 @@ export const uomUpdate = z
       ctx.addIssue({
         code: 'custom',
         message: 'satuan referensi wajib rasio 1',
+        path: ['ratio'],
+      });
+    }
+    if (
+      v.ratio !== undefined &&
+      v.uom_type !== undefined &&
+      v.uom_type !== 'reference' &&
+      !(v.ratio >= 1)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'ratio bigger/smaller wajib ≥ 1 (ml = Lebih kecil + 1000, bukan 0,001)',
         path: ['ratio'],
       });
     }

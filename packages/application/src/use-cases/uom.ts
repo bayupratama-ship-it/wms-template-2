@@ -26,11 +26,9 @@ function mapOdooInput(uomType: UomCreate['uom_type'], ratio: number) {
   try {
     return fromOdooTypeRatio(uomType, ratio);
   } catch (e) {
-    throw new DomainError(
-      'BUSINESS_RULE',
-      'INVALID_REFERENCE',
-      e instanceof Error ? e.message : 'Rasio/tipe tidak valid',
-    );
+    const msg = e instanceof Error ? e.message : 'Rasio/tipe tidak valid';
+    const reason = msg.includes('≥ 1') || msg.includes('ratio harus') ? 'INVALID_RATIO' : 'INVALID_REFERENCE';
+    throw new DomainError('BUSINESS_RULE', reason, msg);
   }
 }
 

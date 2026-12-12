@@ -41,6 +41,11 @@ describe('Odoo type + ratio ↔ ratio_to_ref', () => {
     expect(toOdooTypeRatio(0.001, false)).toEqual({ uom_type: 'smaller', ratio: 1000 });
   });
 
+  it('ratio < 1 ditolak (cegah balik tipe saat baca ulang)', () => {
+    expect(() => fromOdooTypeRatio('bigger', 0.001)).toThrow(/≥ 1/);
+    expect(() => fromOdooTypeRatio('smaller', 0.5)).toThrow(/≥ 1/);
+  });
+
   it('reference', () => {
     expect(fromOdooTypeRatio('reference', 1)).toEqual({
       ratio_to_ref: 1,

@@ -16,7 +16,7 @@ const navCodes = new Set(flatten(NAV).map((i) => i.key));
 
 describe('sinkron katalog menu FE ↔ seed (frontend §2.1, test-delivery §7)', () => {
   it('kunci NAV == menu.code seed', () => {
-    expect(seedCodes.size).toBe(7);
+    expect(seedCodes.size).toBe(14);
     expect([...navCodes].sort()).toEqual([...seedCodes].sort());
   });
   it('konvensi: key = route dengan /,- → _ (tanpa singkatan)', () => {
@@ -29,6 +29,11 @@ describe('sinkron katalog menu FE ↔ seed (frontend §2.1, test-delivery §7)',
     expect(menuForPath('/admin/users')).toBe('admin_users');
     expect(menuForPath('/master/products')).toBe('master_products');
     expect(menuForPath('/master/uom')).toBe('master_uom');
+    expect(menuForPath('/master/sites')).toBe('master_sites');
+    expect(menuForPath('/master/locations')).toBe('master_locations');
+    expect(menuForPath('/inbound/receipts')).toBe('inbound_receipts');
+    expect(menuForPath('/inbound/putaway')).toBe('inbound_putaway');
+    expect(menuForPath('/inventory/stock')).toBe('inventory_stock');
     expect(menuForPath('/change-password')).toBeNull();
     expect(menuForPath('/rahasia')).toBeUndefined();
   });
